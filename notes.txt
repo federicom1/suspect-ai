@@ -1,0 +1,5 @@
+******** Operazione ************ Comando ********
+      Avviare il server	   *    npm run dev
+      Fermare il server	   *    CTRL + C
+      Creare la build	   *    npm run build
+     Controllare la build  *   npm run preview
