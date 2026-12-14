@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "server": "tsx watch server/index.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.4.3",
