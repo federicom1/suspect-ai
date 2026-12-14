@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+// z.enum(...) crea sia uno schema che controlla a runtime che il valore sia
+// esattamente uno di questi ID, sia un tipo TypeScript tramite z.infer<typeof ...>.
 export const NpcIdSchema = z.enum(["quirk", "dray", "ottavia", "vera"]);
 export type NpcId = z.infer<typeof NpcIdSchema>;
 
@@ -32,6 +34,9 @@ export const ClueIdSchema = z.enum([
 ]);
 export type ClueId = z.infer<typeof ClueIdSchema>;
 
+// z.discriminatedUnion("kind", [...]) rappresenta un'azione del giocatore che può
+// avere forme diverse a seconda del campo "kind" (es. "ask" ha "topic", "accuse" ha "evidence").
+// Serve per validare ciò che l'LLM classifica prima che il motore aggiorni lo stato.
 export const PlayerActionSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("ask"), topic: z.string().min(1).max(160) }),
   z.object({ kind: z.literal("present"), clueId: ClueIdSchema }),
@@ -47,14 +52,16 @@ export const PlayerActionSchema = z.discriminatedUnion("kind", [
 ]);
 export type PlayerAction = z.infer<typeof PlayerActionSchema>;
 
+// Singola affermazione estraibile da una battuta dell'NPC per registrarla nel taccuino.
 export const ExtractedClaimSchema = z.object({
   subject: z.string().min(1).max(120),
   predicate: z.string().min(1).max(240),
-  time: z.string().max(40).optional(),
+  time: z.string().max(40).optional(), // .optional() significa che il campo può mancare
   place: z.string().max(80).optional(),
 });
 export type ExtractedClaim = z.infer<typeof ExtractedClaimSchema>;
 
+// Output atteso dal modello classificatore (Passo 2 del turno, validato al Passo 3).
 export const ClassifierOutputSchema = z.object({
   action: PlayerActionSchema,
   extractedClaims: z.array(ExtractedClaimSchema).max(3).default([]),

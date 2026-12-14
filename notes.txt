@@ -2,4 +2,5 @@
       Avviare il server	   *    npm run dev
       Fermare il server	   *    CTRL + C
       Creare la build	   *    npm run build
-     Controllare la build  *   npm run preview
+     Controllare la build  *    npm run preview
+     Run test              *    npm run test:run

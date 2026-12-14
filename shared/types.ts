@@ -1,13 +1,16 @@
+// "import type" importa solo i tipi: spariscono dopo la compilazione.
 import type { ClueId, LocationId, NpcId } from "./schemas";
 
+// Un evento della cronologia reale del caso (usato dal motore, mai dato per intero all'LLM).
 export interface TimelineEvent {
   id: string;
   time: string;
   event: string;
-  knownBy: NpcId[];
+  knownBy: NpcId[]; // Chi tra i sospettati conosce questo fatto
   locationId?: LocationId;
 }
 
+// Un segreto dell'NPC: entra nel prompt solo quando il motore lo sblocca.
 export interface Secret {
   id: string;
   text: string;
@@ -17,6 +20,7 @@ export interface Secret {
   };
 }
 
+// Quanto varia la fiducia dell'NPC in base all'approccio o all'indizio mostrato.
 export interface TrustSensitivity {
   empathize: number;
   flatter: number;
@@ -25,45 +29,50 @@ export interface TrustSensitivity {
   irrelevantClue: number;
 }
 
+// Profilo completo di un sospettato interrogabile.
 export interface Npc {
   id: NpcId;
   name: string;
   role: string;
   locationId: LocationId;
-  persona: string;
+  persona: string; // Carattere e stile di risposta
   initialTrust: number;
   sensitivity: TrustSensitivity;
-  initialLie: string;
+  initialLie: string; // Bugia detta all'inizio dell'indagine
   secrets: Secret[];
 }
 
+// Un indizio raccoglibile nei luoghi del caso.
 export interface Clue {
   id: ClueId;
   locationId: LocationId;
   title: string;
   text: string;
-  proves: string;
+  proves: string; // Cosa aiuta a dimostrare nell'indagine
 }
 
+// Descrizione di uno dei 6 luoghi esplorabili.
 export interface LocationInfo {
   id: LocationId;
   name: string;
   description: string;
 }
 
+// Verità del caso nota solo al motore deterministico.
 export interface CaseTruth {
   culpritId: NpcId;
   motive: string;
   weapon: string;
   culpritMistake: string;
-  /** Categorie di prova minime richieste per vincere l'accusa */
+  // Gruppi di prove minimi richiesti affinché un'accusa sia valida e vincente.
   requiredEvidenceGroups: {
-    motive: ClueId[];       // almeno uno
-    falsification: ClueId[]; // almeno uno
-    alibiBreaker: ClueId[]; // almeno uno
+    motive: ClueId[];
+    falsification: ClueId[];
+    alibiBreaker: ClueId[];
   };
 }
 
+// Struttura completa di un caso investigativo (caricabile come file dati separato).
 export interface Case {
   id: string;
   title: string;
@@ -75,8 +84,10 @@ export interface Case {
   clues: Clue[];
 }
 
+// Esito del confronto tra una dichiarazione dell'NPC e la cronologia reale.
 export type TruthStatus = "true" | "false" | "unverifiable";
 
+// Dichiarazione registrata nel taccuino del giocatore.
 export interface Claim {
   id: string;
   npcId: NpcId;
@@ -87,6 +98,7 @@ export interface Claim {
   truthStatus: TruthStatus;
 }
 
+// Collegamento tra due dichiarazioni sulla lavagna.
 export interface ClueLink {
   id: string;
   fromClaimId: string;
@@ -94,16 +106,17 @@ export interface ClueLink {
   isContradiction: boolean;
 }
 
+// Stato dinamico della partita in corso (unica fonte di verità durante il gioco).
 export interface GameState {
   caseId: string;
   currentLocation: LocationId;
-  trust: Record<NpcId, number>;
+  trust: Record<NpcId, number>; // Fiducia (0-100) per ciascun NPC
   unlockedSecrets: string[];
   foundClues: ClueId[];
   presentedCluesByNpc: Record<NpcId, ClueId[]>;
   claims: Claim[];
-  notes: string[];
+  notes: string[]; // Appunti liberi del giocatore
   links: ClueLink[];
-  conversationSummaries: Record<NpcId, string>;
+  conversationSummaries: Record<NpcId, string>; // Riassunto breve per non inviare tutta la chat
   status: "in_progress" | "won" | "lost";
 }
