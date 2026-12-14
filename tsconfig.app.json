@@ -18,5 +18,5 @@
       "@engine/*": ["./engine/*"]
     }
   },
-  "include": ["src", "shared", "engine"]
+  "include": ["src", "shared", "engine", "cases"]
 }

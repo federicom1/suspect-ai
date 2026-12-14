@@ -288,17 +288,33 @@ export function linkClaimsOnBoard(
   );
   if (alreadyLinked) return state;
 
-  // Due claim sono in contraddizione se parlano di un orario/luogo o soggetto simile
-  // e uno risulta falso oppure hanno orari/luoghi incompatibili.
-  const timeConflict =
-    Boolean(fromClaim.time && toClaim.time && fromClaim.time === toClaim.time) &&
-    (fromClaim.truthStatus === "false" || toClaim.truthStatus === "false");
+  const subA = normalizeText(fromClaim.subject);
+  const subB = normalizeText(toClaim.subject);
+  const sameSubject = subA === subB || subA.includes(subB) || subB.includes(subA);
 
-  const oneFalseAboutSameSubject =
-    fromClaim.subject.toLowerCase() === toClaim.subject.toLowerCase() &&
-    (fromClaim.truthStatus === "false" || toClaim.truthStatus === "false");
+  const sameTime = Boolean(
+    fromClaim.time &&
+      toClaim.time &&
+      normalizeText(fromClaim.time) === normalizeText(toClaim.time)
+  );
 
-  const isContradiction = timeConflict || oneFalseAboutSameSubject;
+  const samePlace = Boolean(
+    fromClaim.place &&
+      toClaim.place &&
+      normalizeText(fromClaim.place) === normalizeText(toClaim.place)
+  );
+
+  const anyFalse =
+    fromClaim.truthStatus === "false" || toClaim.truthStatus === "false";
+
+  const conflictBetweenPredicates =
+    sameSubject && (sameTime || samePlace)
+      ? predicatesConflict(fromClaim.predicate, toClaim.predicate)
+      : false;
+
+  const isContradiction =
+    conflictBetweenPredicates ||
+    (anyFalse && (sameSubject || sameTime || samePlace));
 
   const newLink: ClueLink = {
     id: `link-${state.links.length + 1}`,
@@ -311,6 +327,40 @@ export function linkClaimsOnBoard(
     ...state,
     links: [...state.links, newLink],
   };
+}
+
+function normalizeText(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+function hasNegation(text: string): boolean {
+  // Controlla parole di negazione comuni in italiano come parole intere
+  return /\b(non|mai|nessuno|nessuna|senza)\b/i.test(text);
+}
+
+function predicatesConflict(predA: string, predB: string): boolean {
+  const a = normalizeText(predA);
+  const b = normalizeText(predB);
+  if (a === b) return false;
+
+  // Se una dichiarazione nega un fatto e l'altra afferma un'azione/posizione diversa
+  // sullo stesso soggetto e momento, c'è un conflitto diretto.
+  const aNeg = hasNegation(a);
+  const bNeg = hasNegation(b);
+  if (aNeg !== bNeg) {
+    return true;
+  }
+
+  // Conflitti tipici di luogo/presenza tra due prediche
+  const mentionsKitchenA = a.includes("cucina");
+  const mentionsDoorOrOutsideB =
+    b.includes("porta") || b.includes("villa") || b.includes("molo") || b.includes("uscito");
+
+  if (mentionsKitchenA && mentionsDoorOrOutsideB) {
+    return true;
+  }
+
+  return false;
 }
 
 // Valuta un'accusa finale: vince solo se il sospettato è il colpevole reale

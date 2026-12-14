@@ -8,6 +8,7 @@ export default defineConfig({
     alias: {
       "@shared": path.resolve(import.meta.dirname, "./shared"),
       "@engine": path.resolve(import.meta.dirname, "./engine"),
+      "@cases": path.resolve(import.meta.dirname, "./cases"),
     },
   },
 });
