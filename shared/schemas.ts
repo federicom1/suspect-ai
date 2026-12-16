@@ -2,7 +2,7 @@ import { z } from "zod";
 
 // z.enum(...) crea sia uno schema che controlla a runtime che il valore sia
 // esattamente uno di questi ID, sia un tipo TypeScript tramite z.infer<typeof ...>.
-export const NpcIdSchema = z.enum(["quirk", "dray", "ottavia", "vera"]);
+export const NpcIdSchema = z.enum(["quirk", "dray", "ottavia", "vera", "coroner",]);
 export type NpcId = z.infer<typeof NpcIdSchema>;
 
 export const LocationIdSchema = z.enum([

@@ -30,7 +30,7 @@ export function NpcInterrogation({
 
   const activeNpc = npcs.find((n) => n.id === selectedNpcId) ?? npcs[0];
   const currentTrust = trustByNpc[activeNpc.id] ?? activeNpc.initialTrust;
-  const npcUnlockedCount = activeNpc.secrets.filter((s) =>
+  const npcUnlockedCount = (activeNpc.secrets ?? []).filter((s) =>
     unlockedSecrets.includes(s.id)
   ).length;
 
@@ -70,7 +70,7 @@ export function NpcInterrogation({
         <p>
           Fiducia: <strong>{currentTrust}/100</strong> | Segreti sbloccati:{" "}
           <strong>
-            {npcUnlockedCount}/{activeNpc.secrets.length}
+            {npcUnlockedCount}/{(activeNpc.secrets ?? []).length}
           </strong>
         </p>
         <p>

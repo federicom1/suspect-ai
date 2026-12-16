@@ -4,6 +4,7 @@ import type { Claim, Clue, ClueId, ClueLink } from "@shared/index";
 interface NotebookAndBoardProps {
   allClues: Clue[];
   foundClues: ClueId[];
+  analyzedClues: ClueId[];
   claims: Claim[];
   links: ClueLink[];
   notes: string[];
@@ -14,6 +15,7 @@ interface NotebookAndBoardProps {
 export function NotebookAndBoard({
   allClues,
   foundClues,
+  analyzedClues,
   claims,
   links,
   notes,
@@ -40,11 +42,21 @@ export function NotebookAndBoard({
       {/* Indizi raccolti */}
       <h3>Indizi raccolti ({foundClueObjects.length})</h3>
       <ul>
-        {foundClueObjects.map((c) => (
-          <li key={c.id}>
-            <strong>{c.title}</strong> — <em>Prova: {c.proves}</em>
-          </li>
-        ))}
+        {foundClueObjects.map((c) => {
+          const isAnalyzed =
+            analyzedClues.includes(c.id) && Boolean(c.analyzedText);
+          const displayedText = isAnalyzed ? c.analyzedText : c.text;
+          const displayedProves =
+            isAnalyzed && c.analyzedProves ? c.analyzedProves : c.proves;
+
+          return (
+            <li key={c.id}>
+              <strong>{c.title}</strong>
+              {isAnalyzed ? " [Analizzato]" : ""}: {displayedText} —{" "}
+              <em>Prova: {displayedProves}</em>
+            </li>
+          );
+        })}
       </ul>
 
       {/* Dichiarazioni registrate */}

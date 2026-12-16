@@ -55,6 +55,7 @@ export function createInitialGameState(
     links: [],
     conversationSummaries,
     status: "in_progress",
+    analyzedClues: [],
   };
 }
 
@@ -256,15 +257,42 @@ export function applyPlayerTurn(
     claims: [...currentState.claims, ...addedClaims],
   };
 
-  // 3. Controlla se la nuova fiducia o l'indizio appena mostrato sbloccano nuovi segreti.
-  const unlockResult = unlockEligibleSecrets(caseData, nextState, npcId);
-  nextState = unlockResult.nextState;
+  // Se il giocatore ha presentato un indizio, verifica se l'NPC può analizzarlo.
+    if (action.kind === "present") {
+      nextState = analyzeClue(caseData, nextState, action.clueId, npcId);
+    }
+
+    // 4. Controlla se la nuova fiducia o l'indizio appena mostrato sbloccano nuovi segreti.
+    const unlockResult = unlockEligibleSecrets(caseData, nextState, npcId);
+    nextState = unlockResult.nextState;
 
   return {
     state: nextState,
     trustDelta,
     newlyUnlockedSecretIds: unlockResult.newlyUnlockedSecretIds,
     addedClaims,
+  };
+}
+
+// 2. Nuova funzione per sbloccare l'analisi di un indizio tramite l'NPC designato:
+export function analyzeClue(
+  caseData: Case,
+  state: GameState,
+  clueId: ClueId,
+  npcId: NpcId
+): GameState {
+  if (state.status !== "in_progress") return state;
+  if (!state.foundClues.includes(clueId)) return state;
+  if (state.analyzedClues.includes(clueId)) return state;
+
+  const clue = caseData.clues.find((c) => c.id === clueId);
+  if (!clue || !clue.analyzedText || clue.analyzedByNpcId !== npcId) {
+    return state;
+  }
+
+  return {
+    ...state,
+    analyzedClues: [...state.analyzedClues, clueId],
   };
 }
 

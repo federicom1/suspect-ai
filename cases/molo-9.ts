@@ -144,6 +144,7 @@ export const MOLO_9_CASE: Case = {
           },
         },
       ],
+      isSuspect: true,
     },
     {
       id: "dray",
@@ -171,6 +172,7 @@ export const MOLO_9_CASE: Case = {
           },
         },
       ],
+      isSuspect: true,
     },
     {
       id: "ottavia",
@@ -198,6 +200,7 @@ export const MOLO_9_CASE: Case = {
           },
         },
       ],
+      isSuspect: true,
     },
     {
       id: "vera",
@@ -225,6 +228,26 @@ export const MOLO_9_CASE: Case = {
           },
         },
       ],
+      isSuspect: true,
+    },
+    {
+      id: "coroner",
+      name: "Dott. Lorenzo Moretti",
+      role: "Medico legale (Coroner)",
+      locationId: "commissariato_obitorio",
+      persona:
+        "Tecnico, scrupoloso e diretto; non fa ipotesi senza prove di laboratorio e parla in modo asciutto e professionale.",
+      initialTrust: 60,
+      sensitivity: {
+        empathize: 5,
+        flatter: 0,
+        threaten: -15,
+        relevantClue: 15,
+        irrelevantClue: -5,
+      },
+      initialLie:
+        "Posso confermare solo ciò che emerge dall'autopsia: se hai reperti trovati sulla scena, portameli qui per le analisi tossicologiche.",
+      isSuspect: false,
     },
   ],
   clues: [
@@ -239,8 +262,11 @@ export const MOLO_9_CASE: Case = {
       id: "bottiglia_residuo",
       locationId: "studio",
       title: "Bottiglia con residuo",
-      text: "La bottiglia di whisky sulla scrivania presenta tracce residue di digossina.",
-      proves: "Il veleno era nel whisky",
+      text: "La bottiglia di whisky sulla scrivania ha un deposito biancastro sul fondo e un odore amarognolo insolito.",
+      proves: "Residuo sospetto nella bottiglia di whisky",
+      analyzedText:"L'analisi tossicologica del coroner conferma che il residuo nella bottiglia di whisky è digossina.",
+      analyzedProves: "Il veleno era nel whisky",
+      analyzedByNpcId: "coroner",
     },
     {
       id: "bicchiere_impronte",

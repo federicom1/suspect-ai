@@ -51,6 +51,10 @@ export function App() {
     setGameState((prev) => collectClue(prev, clueId));
   };
 
+  const suspectNpcs = MOLO_9_CASE.npcs.filter(
+    (npc) => npc.isSuspect !== false
+  );
+
   const handleSendAction = (
     npcId: NpcId,
     action: PlayerAction,
@@ -117,6 +121,10 @@ export function App() {
     setOutcomeMessage("");
   };
 
+  const interrogatableNpcs = MOLO_9_CASE.npcs.filter(
+    (npc) => npc.id !== "coroner" || npc.locationId === gameState.currentLocation
+  );
+
   return (
     <main style={{ maxWidth: "1200px", margin: "0 auto", padding: "16px" }}>
       <header style={{ marginBottom: "16px" }}>
@@ -155,7 +163,7 @@ export function App() {
           />
 
           <NpcInterrogation
-            npcs={MOLO_9_CASE.npcs}
+            npcs={interrogatableNpcs}
             selectedNpcId={selectedNpcId}
             trustByNpc={gameState.trust}
             unlockedSecrets={gameState.unlockedSecrets}
@@ -166,7 +174,7 @@ export function App() {
           />
 
           <AccusationModal
-            npcs={MOLO_9_CASE.npcs}
+            npcs={suspectNpcs}
             availableClues={foundClueObjects}
             outcomeMessage={outcomeMessage}
             onAccuse={handleAccuse}
@@ -176,6 +184,7 @@ export function App() {
         <NotebookAndBoard
           allClues={MOLO_9_CASE.clues}
           foundClues={gameState.foundClues}
+          analyzedClues={gameState.analyzedClues}
           claims={gameState.claims}
           links={gameState.links}
           notes={gameState.notes}

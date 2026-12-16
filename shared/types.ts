@@ -39,16 +39,21 @@ export interface Npc {
   initialTrust: number;
   sensitivity: TrustSensitivity;
   initialLie: string; // Bugia detta all'inizio dell'indagine
-  secrets: Secret[];
+  secrets?: Secret[];
+  isSuspect?: boolean; // se false, l'NPC non è un sospettato accusabile (es. il coroner)
 }
 
 // Un indizio raccoglibile nei luoghi del caso.
 export interface Clue {
   id: ClueId;
-  locationId: LocationId;
   title: string;
+  locationId: LocationId;
   text: string;
-  proves: string; // Cosa aiuta a dimostrare nell'indagine
+  proves: string;
+  // Nuovi campi opzionali per i reperti che richiedono analisi (es. coroner)
+  analyzedText?: string;
+  analyzedProves?: string;
+  analyzedByNpcId?: NpcId;
 }
 
 // Descrizione di uno dei 6 luoghi esplorabili.
@@ -113,6 +118,7 @@ export interface GameState {
   trust: Record<NpcId, number>; // Fiducia (0-100) per ciascun NPC
   unlockedSecrets: string[];
   foundClues: ClueId[];
+  analyzedClues: ClueId[]; // <-- nuovo array con gli ID degli indizi già esaminati
   presentedCluesByNpc: Record<NpcId, ClueId[]>;
   claims: Claim[];
   notes: string[]; // Appunti liberi del giocatore
@@ -120,3 +126,6 @@ export interface GameState {
   conversationSummaries: Record<NpcId, string>; // Riassunto breve per non inviare tutta la chat
   status: "in_progress" | "won" | "lost";
 }
+
+
+
